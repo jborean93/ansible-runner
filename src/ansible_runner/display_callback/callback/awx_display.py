@@ -49,6 +49,13 @@ except ImportError:
     import multiprocessing as multiprocessing_context
 
 
+HAS_SECRET_MASKING = True
+try:
+    from ansible.module_utils.secrets import mask_secrets
+except ImportError:
+    HAS_SECRET_MASKING = False
+
+
 DOCUMENTATION = '''
     callback: awx_display
     short_description: Playbook event dispatcher for ansible-runner
@@ -128,6 +135,10 @@ class IsolatedFileWrite:
         dropoff_location = os.path.join(self.private_data_dir, 'job_events', filename)
         write_location = '.'.join([dropoff_location, 'tmp'])
         partial_data = json.dumps(value, cls=AnsibleJSONEncoderLocal)
+
+        if HAS_SECRET_MASKING:
+            partial_data = mask_secrets(partial_data)
+
         with os.fdopen(os.open(write_location, os.O_WRONLY | os.O_CREAT, stat.S_IRUSR | stat.S_IWUSR), 'w') as f:
             f.write(partial_data)
         os.rename(write_location, dropoff_location)
