@@ -370,6 +370,8 @@ class CallbackModule(DefaultCallbackModule):
     CALLBACK_VERSION = 2.0
     CALLBACK_TYPE = 'stdout'
 
+    ANSIBLE_SUPPORTS_MASKING = True
+
     # These events should never have an associated play.
     EVENTS_WITHOUT_PLAY = [
         'playbook_on_start',
